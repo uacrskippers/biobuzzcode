@@ -9,6 +9,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
@@ -165,6 +166,10 @@ public class java extends LinearOpMode {
             }
         }
         shooter.setPower(shooterPower);
+
+        DcMotorEx shooterex = (DcMotorEx) shooter;
+        telemetry.addData("Shooter velocity: ", shooterex.getVelocity()); 
+
     }
 
     private void initAprilTag() {

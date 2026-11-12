@@ -32,19 +32,19 @@ public class initialdrivecode extends LinearOpMode {
         right=hardwareMap.get(DcMotor.class, "rightmotor");
         intake=hardwareMap.get(DcMotor.class, "intake");
         index=hardwareMap.get(CRServo.class, "indexer");
-        shooter=hardwareMap.get(DcMotor.class, "launcher");
+        shooter=hardwareMap.get(DcMotor.class, "launcher"
 
         waitForStart();
 
         while (opModeIsActive()) {
-            if(-this.gamepad1.left_stick_y < -0.75) {
-                left.setPower(-1.0);
+            if(this.gamepad1.left_stick_y < -0.75) {
+                left.setPower(1.0);
             }
             else if(Math.abs(this.gamepad1.left_stick_y) < 0.1) {
                 left.setPower(0.0);
             }
-            else if(-this.gamepad1.left_stick_y > 0.75) {
-                left.setPower(1.0);
+            else if(this.gamepad1.left_stick_y > 0.75) {
+                left.setPower(-1.0);
             }
             else {
                 left.setPower(-this.gamepad1.left_stick_y);
@@ -102,7 +102,7 @@ public class initialdrivecode extends LinearOpMode {
              ticksShooter = shooter.getCurrentPosition();
              double dTime = time - lastTime;
              double dTicks = ticksShooter - lastTicksShooter;
-             double ppsShooter = dTime / dTicks;
+             double ppsShooter = 0;//dTime / dTicks;
              double rpsShooter = (ppsShooter * 1000) / pprShooter;
 
              double rpsAvgShooter = (rpsShooter + rpmLastShooter) / 2;
@@ -114,6 +114,8 @@ public class initialdrivecode extends LinearOpMode {
 
              telemetry.addData("Shooter RPS", "%.2f", rpsAvgShooter);
              telemetry.addData("Target RPS", "%.2f", 3.12 * shooterPower);
+             telemetry.addData("right stick", this.gamepad1.right_stick_y);
+             telemetry.addData("left stick", this.gamepad1.left_stick_y);
 
              telemetry.update();
         }
