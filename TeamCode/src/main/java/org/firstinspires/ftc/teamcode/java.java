@@ -4,6 +4,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.vision.VisionPortal;
+import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
@@ -27,7 +28,7 @@ public class java extends LinearOpMode {
     private CRServo index;
     private DcMotor shooter;
 
-    private double shooterPower = 0.5;
+    private double shooterPower = 0;
 
     private static double pprShooter = 537.7;
     private double lastTime = 0;
@@ -35,6 +36,8 @@ public class java extends LinearOpMode {
     private double ticksShooter;
     private double lastTicksShooter = 0;
     private double rpmLastShooter = 0;
+
+    private boolean move = false;
 
     private static final boolean USE_WEBCAM = true;  // true for webcam, false for phone camera
 
@@ -64,67 +67,66 @@ public class java extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
-            moverobot();
-            runintake();
+            moverobottank();
             runindexer();
+            runintake();
             runshooter();
 
-            if(this.gamepad1.cross) {
+            if(this.gamepad1.circle) {
                 positionForShooting();
             }
-
-
-            telemetry.addData("Shooter Power", "%.2f %%", shooterPower * 100);
-
-            time = System.currentTimeMillis();
-            ticksShooter = shooter.getCurrentPosition();
-            double dTime = time - lastTime;
-            double dTicks = ticksShooter - lastTicksShooter;
-            double ppsShooter = dTime / dTicks;
-            double rpsShooter = (ppsShooter * 1000) / pprShooter;
-
-            double rpsAvgShooter = (rpsShooter + rpmLastShooter) / 2;
-
-            rpmLastShooter = rpsShooter;
-
-            lastTime = time;
-            lastTicksShooter = ticksShooter;
-
-            telemetry.addData("Shooter RPS", "%.2f", rpsAvgShooter);
-            telemetry.addData("Target RPS", "%.2f", 3.12 * shooterPower);
-            telemetry.addData("Samples Per Second", "%.2f", dTime);
 
             telemetry.update();
         }
     }
 
-    private void moverobot() {
-        if(-this.gamepad1.left_stick_y < -0.75) {
-            left.setPower(-1.0);
-        }
-        else if(Math.abs(this.gamepad1.left_stick_y) < 0.1) {
-            left.setPower(0.0);
-        }
-        else if(-this.gamepad1.left_stick_y > 0.75) {
-            left.setPower(1.0);
-        }
-        else {
-            left.setPower(-this.gamepad1.left_stick_y);
-        }
-        if(this.gamepad1.right_stick_y < -0.75) {
-            right.setPower(-1.0);
-        }
-        else if(Math.abs(this.gamepad1.right_stick_y) < 0.1) {
-            right.setPower(0.0);
-        }
-        else if(this.gamepad1.right_stick_y > 0.75) {
-            right.setPower(1.0);
-        }
-        else {
-            right.setPower(this.gamepad1.right_stick_y);
+    private void moverobottank() {
+        if (this.gamepad1.dpadLeftWasReleased()) {move = !move;}
+        if (move) {
+            if (-this.gamepad1.left_stick_y < -0.75) {
+                left.setPower(-1.0);
+            } else if (Math.abs(this.gamepad1.left_stick_y) < 0.1) {
+                left.setPower(0.0);
+            } else if (-this.gamepad1.left_stick_y > 0.75) {
+                left.setPower(1.0);
+            } else {
+                left.setPower(-this.gamepad1.left_stick_y);
+            }
+            if (this.gamepad1.right_stick_y < -0.75) {
+                right.setPower(-1.0);
+            } else if (Math.abs(this.gamepad1.right_stick_y) < 0.1) {
+                right.setPower(0.0);
+            } else if (this.gamepad1.right_stick_y > 0.75) {
+                right.setPower(1.0);
+            } else {
+                right.setPower(this.gamepad1.right_stick_y);
+            }
         }
     }
 
+    private void mechanummovement() {try {
+        DcMotorEx LeftFrontMotorEx = (DcMotorEx) LeftFrontMotor;
+        DcMotorEx RightFrontMotorEx = (DcMotorEx) RightFrontMotor;
+        DcMotorEx LeftBackMotorEx = (DcMotorEx) LeftBackMotor;
+        DcMotorEx RightBackMotorEx = (DcMotorEx) RightBackMotor;
+        double leftFrontVelocity = this.gamepad1.left_stick_y + this.gamepad1.left_stick_x + this.gamepad1.right_stick_x;
+        double rightFrontVelocity = this.gamepad1.left_stick_y - this.gamepad1.left_stick_x - this.gamepad1.right_stick_x;
+        double leftBackVelocity = this.gamepad1.left_stick_y - this.gamepad1.left_stick_x + this.gamepad1.right_stick_x;
+        double rightBackVelocity = this.gamepad1.left_stick_y + this.gamepad1.left_stick_x - this.gamepad1.left_stick_x;
+
+        double maxPower = Math.max(Math.max(Math.abs(leftFrontVelocity), Math.abs(rightFrontVelocity)), Math.max(Math.abs(leftBackVelocity), Math.abs(rightBackVelocity)));
+        if (maxPower > 1.0) {
+            leftFrontVelocity /= maxPower;
+            rightFrontVelocity /= maxPower;
+            leftBackVelocity /= maxPower;
+            rightBackVelocity /= maxPower;
+        }
+
+        LeftFrontMotorEx.setVelocity(((312*leftFrontVelocity)/60)*pprShooter);
+        RightFrontMotorEx.setVelocity(((312*rightFrontVelocity)/60)*pprShooter);
+        LeftBackMotorEx.setVelocity(((312*leftBackVelocity)/60)*pprShooter);
+        RightBackMotorEx.setVelocity(((312*rightBackVelocity)/60)*pprShooter);
+    }catch(Throwable e){telemetry.addData("Mechanum Drive Error: ", e.getMessage());}}
     private void runintake() {
         if(this.gamepad1.right_trigger > 0.75) {
             intake.setPower(1.0);
@@ -132,7 +134,7 @@ public class java extends LinearOpMode {
         else if(this.gamepad1.right_trigger > 0.1) {
             intake.setPower(this.gamepad1.right_trigger);
         }
-        else if(this.gamepad1.left_trigger > 0.1) {
+        else if(this.gamepad1.right_bumper) {
             intake.setPower(-1.0);
         }
         else {
@@ -141,11 +143,16 @@ public class java extends LinearOpMode {
     }
 
     private void runindexer() {
-        if(this.gamepad1.right_bumper) {
-            index.setPower(-1.0);
+        if(this.gamepad1.left_trigger > 0.75) {
+            index.setPower(1.0);
+            intake.setPower(1.0);
+        }
+        else if(this.gamepad1.left_trigger > 0.1) {
+            index.setPower(this.gamepad1.left_trigger);
+            intake.setPower(this.gamepad1.left_trigger);
         }
         else if(this.gamepad1.left_bumper) {
-            index.setPower(1.0);
+            index.setPower(-1.0);
         }
         else {
             index.setPower(0.0);
@@ -153,22 +160,22 @@ public class java extends LinearOpMode {
     }
 
     private void runshooter() {
+        DcMotorEx shooterex = (DcMotorEx) shooter;
         if(this.gamepad1.triangleWasReleased()) {
-            shooterPower+=0.05;
-            if(shooterPower>1) {
-                shooterPower=1;
+            shooterPower+=5;
+            if(shooterPower>200) {
+                shooterPower=200;
             }
         }
         if(this.gamepad1.squareWasReleased()) {
-            shooterPower-=0.01;
-            if(shooterPower<0) {
-                shooterPower=0;
+            shooterPower-=1;
+            if(shooterPower<150) {
+                shooterPower=150;
             }
         }
-        shooter.setPower(shooterPower);
-
-        DcMotorEx shooterex = (DcMotorEx) shooter;
-        telemetry.addData("Shooter velocity: ", shooterex.getVelocity()); 
+        shooterex.setVelocity((shooterPower/60)*pprShooter);
+        telemetry.addData("Shooter Target Velocity: ", shooterPower);
+        telemetry.addData("Shooter Velocity: ", (shooterex.getVelocity()/pprShooter)*60);
 
     }
 
@@ -189,6 +196,7 @@ public class java extends LinearOpMode {
     }
 
     private void positionForShooting() {
+        telemetry.addData("Detecting tags ", 0);
         List<AprilTagDetection> currentDetections = aprilTag.getDetections();
 
         for (AprilTagDetection detection : currentDetections) {
@@ -198,20 +206,32 @@ public class java extends LinearOpMode {
                 telemetry.addData("Detected: ", singleDet.id);
                 telemetry.addData("Distance: ", singleDet.ftcPose.range);
                 telemetry.addData("Bearing: ", singleDet.ftcPose.bearing);
+            }
+            else {
+                AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection;
 
-                if (singleDet.ftcPose.bearing > 0.1) {
-                    left.setPower(.5);
-                    right.setPower(-.5);
-                } else if (singleDet.ftcPose.bearing < -0.1) {
-                    left.setPower(-.5);
-                    right.setPower(.5);
+                telemetry.addData("Detected: ", clusterDet.metadata.name);
+                telemetry.addData("Percent: ", clusterDet.percentClusterFound);
+                telemetry.addData("Distance: ", clusterDet.ftcPose.range);
+                telemetry.addData("Bearing: ", clusterDet.ftcPose.bearing);
+                telemetry.addData("Pitch: ", clusterDet.ftcPose.pitch);
+                telemetry.addData("Elevation: ", clusterDet.ftcPose.elevation);
+
+                if (Math.abs(clusterDet.ftcPose.pitch) > 0.1) {
+                    double velocity = Math.abs(clusterDet.ftcPose.pitch) / 100 > 1 ? (clusterDet.ftcPose.pitch > 0 ? 1 : -1) : clusterDet.ftcPose.pitch / 100;
+                    left.setPower(velocity);
+                    right.setPower(-velocity);
+                } else {
+                    left.setPower(0);
+                    right.setPower(0);
                 }
-                if (singleDet.ftcPose.range > 0.1) {
-                    left.setPower(.5);
-                    right.setPower(.5);
-                } else if (singleDet.ftcPose.range < 0.1) {
-                    left.setPower(-.5);
-                    right.setPower(-.5);
+                if (Math.abs(clusterDet.ftcPose.range - 55) > 0.5) {
+                    double velocity = Math.abs(clusterDet.ftcPose.range - 55) / 20 > 1 ? (clusterDet.ftcPose.range - 55 > 0 ? 1 : -1) : (clusterDet.ftcPose.range - 55) / 20;
+                    left.setPower(velocity);
+                    right.setPower(velocity);
+                } else {
+                    left.setPower(0);
+                    right.setPower(0);
                 }
             }
         }

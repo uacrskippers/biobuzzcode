@@ -32,7 +32,7 @@ public class initialdrivecode extends LinearOpMode {
         right=hardwareMap.get(DcMotor.class, "rightmotor");
         intake=hardwareMap.get(DcMotor.class, "intake");
         index=hardwareMap.get(CRServo.class, "indexer");
-        shooter=hardwareMap.get(DcMotor.class, "launcher"
+        shooter=hardwareMap.get(DcMotor.class, "launcher");
 
         waitForStart();
 
