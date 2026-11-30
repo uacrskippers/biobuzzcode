@@ -104,29 +104,31 @@ public class java extends LinearOpMode {
         }
     }
 
-    private void mechanummovement() {try {
-        DcMotorEx LeftFrontMotorEx = (DcMotorEx) LeftFrontMotor;
-        DcMotorEx RightFrontMotorEx = (DcMotorEx) RightFrontMotor;
-        DcMotorEx LeftBackMotorEx = (DcMotorEx) LeftBackMotor;
-        DcMotorEx RightBackMotorEx = (DcMotorEx) RightBackMotor;
-        double leftFrontVelocity = this.gamepad1.left_stick_y + this.gamepad1.left_stick_x + this.gamepad1.right_stick_x;
-        double rightFrontVelocity = this.gamepad1.left_stick_y - this.gamepad1.left_stick_x - this.gamepad1.right_stick_x;
-        double leftBackVelocity = this.gamepad1.left_stick_y - this.gamepad1.left_stick_x + this.gamepad1.right_stick_x;
-        double rightBackVelocity = this.gamepad1.left_stick_y + this.gamepad1.left_stick_x - this.gamepad1.left_stick_x;
-
-        double maxPower = Math.max(Math.max(Math.abs(leftFrontVelocity), Math.abs(rightFrontVelocity)), Math.max(Math.abs(leftBackVelocity), Math.abs(rightBackVelocity)));
-        if (maxPower > 1.0) {
-            leftFrontVelocity /= maxPower;
-            rightFrontVelocity /= maxPower;
-            leftBackVelocity /= maxPower;
-            rightBackVelocity /= maxPower;
-        }
-
-        LeftFrontMotorEx.setVelocity(((312*leftFrontVelocity)/60)*pprShooter);
-        RightFrontMotorEx.setVelocity(((312*rightFrontVelocity)/60)*pprShooter);
-        LeftBackMotorEx.setVelocity(((312*leftBackVelocity)/60)*pprShooter);
-        RightBackMotorEx.setVelocity(((312*rightBackVelocity)/60)*pprShooter);
-    }catch(Throwable e){telemetry.addData("Mechanum Drive Error: ", e.getMessage());}}
+//    private void mechanummovement() {
+//        try {
+//            DcMotorEx LeftFrontMotorEx = (DcMotorEx) LeftFrontMotor;
+//            DcMotorEx RightFrontMotorEx = (DcMotorEx) RightFrontMotor;
+//            DcMotorEx LeftBackMotorEx = (DcMotorEx) LeftBackMotor;
+//            DcMotorEx RightBackMotorEx = (DcMotorEx) RightBackMotor;
+//            double leftFrontVelocity = this.gamepad1.left_stick_y + this.gamepad1.left_stick_x + this.gamepad1.right_stick_x;
+//            double rightFrontVelocity = this.gamepad1.left_stick_y - this.gamepad1.left_stick_x - this.gamepad1.right_stick_x;
+//            double leftBackVelocity = this.gamepad1.left_stick_y - this.gamepad1.left_stick_x + this.gamepad1.right_stick_x;
+//            double rightBackVelocity = this.gamepad1.left_stick_y + this.gamepad1.left_stick_x - this.gamepad1.left_stick_x;
+//
+//            double maxPower = Math.max(Math.max(Math.abs(leftFrontVelocity), Math.abs(rightFrontVelocity)), Math.max(Math.abs(leftBackVelocity), Math.abs(rightBackVelocity)));
+//            if (maxPower > 1.0) {
+//                leftFrontVelocity /= maxPower;
+//                rightFrontVelocity /= maxPower;
+//                leftBackVelocity /= maxPower;
+//                rightBackVelocity /= maxPower;
+//            }
+//
+//            LeftFrontMotorEx.setVelocity(((312*leftFrontVelocity)/60)*pprShooter);
+//            RightFrontMotorEx.setVelocity(((312*rightFrontVelocity)/60)*pprShooter);
+//            LeftBackMotorEx.setVelocity(((312*leftBackVelocity)/60)*pprShooter);
+//            RightBackMotorEx.setVelocity(((312*rightBackVelocity)/60)*pprShooter);
+//        }catch(Throwable e){telemetry.addData("Mechanum Drive Error: ", e.getMessage());}
+//    }
     private void runintake() {
         if(this.gamepad1.right_trigger > 0.75) {
             intake.setPower(1.0);
