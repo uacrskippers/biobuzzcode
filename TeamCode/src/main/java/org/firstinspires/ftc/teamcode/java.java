@@ -3,6 +3,8 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
@@ -22,8 +24,10 @@ import java.util.List;
 
 @TeleOp
 public class java extends LinearOpMode {
-    private DcMotor left;
-    private DcMotor right;
+    private DcMotor LeftFrontMotor;
+    private DcMotor LeftBackMotor;
+    private DcMotor RightFrontMotor;
+    private DcMotor RightBackMotor;
     private DcMotor intake;
     private CRServo index;
     private DcMotor shooter;
@@ -56,8 +60,10 @@ public class java extends LinearOpMode {
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
-        left=hardwareMap.get(DcMotor.class, "leftmotor");
-        right=hardwareMap.get(DcMotor.class, "rightmotor");
+        LeftFrontMotor=hardwareMap.get(DcMotor.class, "LeftFrontMotor");
+        LeftBackMotor=hardwareMap.get(DcMotor.class, "LeftBackMotor");
+        RightFrontMotor=hardwareMap.get(DcMotor.class, "RightFrontMotor");
+        RightBackMotor=hardwareMap.get(DcMotor.class, "RightBackMotor");
         intake=hardwareMap.get(DcMotor.class, "intake");
         index=hardwareMap.get(CRServo.class, "indexer");
         shooter=hardwareMap.get(DcMotor.class, "launcher");
@@ -80,31 +86,44 @@ public class java extends LinearOpMode {
         }
     }
 
+    private void moveMotors(double LBM, double LFM, double RBM, double RFM) {
+        LeftBackMotor.setPower(LBM);
+        LeftFrontMotor.setPower(LFM);
+        RightBackMotor.setPower(RBM);
+        RightFrontMotor.setPower(RFM);
+    }
     private void moverobottank() {
         if (this.gamepad1.dpadLeftWasReleased()) {move = !move;}
         if (move) {
             if (-this.gamepad1.left_stick_y < -0.75) {
-                left.setPower(-1.0);
+                moveMotors(-1.0, 1.0, 0.0, 0.0);
             } else if (Math.abs(this.gamepad1.left_stick_y) < 0.1) {
-                left.setPower(0.0);
+                moveMotors(0.0, 0.0, 0.0, 0.0);
             } else if (-this.gamepad1.left_stick_y > 0.75) {
-                left.setPower(1.0);
+                moveMotors(1.0, -1.0, 0.0, 0.0);
+            } else if (Math.abs(this.gamepad1.left_stick_y) < 0.1) {
+                moveMotors(0.0, 0.0, 0.0, 0.0);
             } else {
-                left.setPower(-this.gamepad1.left_stick_y);
+                LeftFrontMotor.setPower(this.gamepad1.left_stick_y);
+                LeftBackMotor.setPower(-this.gamepad1.left_stick_y);
             }
             if (this.gamepad1.right_stick_y < -0.75) {
-                right.setPower(-1.0);
+                moveMotors(0.0, 0.0, -1.0, 1.0);
             } else if (Math.abs(this.gamepad1.right_stick_y) < 0.1) {
-                right.setPower(0.0);
+                moveMotors(0.0, 0.0, 0.0, 0.0);
             } else if (this.gamepad1.right_stick_y > 0.75) {
-                right.setPower(1.0);
+                moveMotors(0.0, 0.0, 1.0, -1.0);
+            }    else if (Math.abs(this.gamepad1.right_stick_y) < 0.1) {
+                moveMotors(0.0, 0.0, 0.0, 0.0);
             } else {
-                right.setPower(this.gamepad1.right_stick_y);
+                RightFrontMotor.setPower(-this.gamepad1.right_stick_y);
+                RightBackMotor.setPower(this.gamepad1.right_stick_y);
             }
         }
     }
 
-//    private void mechanummovement() {
+
+    //    private void mechanummovement() {
 //        try {
 //            DcMotorEx LeftFrontMotorEx = (DcMotorEx) LeftFrontMotor;
 //            DcMotorEx RightFrontMotorEx = (DcMotorEx) RightFrontMotor;
@@ -221,19 +240,19 @@ public class java extends LinearOpMode {
 
                 if (Math.abs(clusterDet.ftcPose.pitch) > 0.1) {
                     double velocity = Math.abs(clusterDet.ftcPose.pitch) / 100 > 1 ? (clusterDet.ftcPose.pitch > 0 ? 1 : -1) : clusterDet.ftcPose.pitch / 100;
-                    left.setPower(velocity);
-                    right.setPower(-velocity);
+//                    left.setPower(velocity);
+//                    right.setPower(-velocity);
                 } else {
-                    left.setPower(0);
-                    right.setPower(0);
+//                    left.setPower(0);
+//                    right.setPower(0);
                 }
                 if (Math.abs(clusterDet.ftcPose.range - 55) > 0.5) {
                     double velocity = Math.abs(clusterDet.ftcPose.range - 55) / 20 > 1 ? (clusterDet.ftcPose.range - 55 > 0 ? 1 : -1) : (clusterDet.ftcPose.range - 55) / 20;
-                    left.setPower(velocity);
-                    right.setPower(velocity);
+//                    left.setPower(velocity);
+//                    right.setPower(velocity);
                 } else {
-                    left.setPower(0);
-                    right.setPower(0);
+//                    left.setPower(0);
+//                    right.setPower(0);
                 }
             }
         }

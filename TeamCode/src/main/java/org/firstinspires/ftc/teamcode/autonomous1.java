@@ -22,8 +22,10 @@ import java.util.List;
 
 @TeleOp
 public class autonomous1 extends LinearOpMode {
-    private DcMotor left;
-    private DcMotor right;
+    private DcMotor LeftFrontMotor;
+    private DcMotor LeftBackMotor;
+    private DcMotor RightFrontMotor;
+    private DcMotor RightBackMotor;
     private DcMotor intake;
     private CRServo index;
     private DcMotor shooter;
@@ -58,8 +60,10 @@ public class autonomous1 extends LinearOpMode {
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
-        left=hardwareMap.get(DcMotor.class, "leftmotor");
-        right=hardwareMap.get(DcMotor.class, "rightmotor");
+        LeftFrontMotor=hardwareMap.get(DcMotor.class, "LeftFrontmotor");
+        LeftBackMotor=hardwareMap.get(DcMotor.class, "LeftBackMotor");
+        RightFrontMotor=hardwareMap.get(DcMotor.class, "RightFrontMotor");
+        RightBackMotor=hardwareMap.get(DcMotor.class, "RightBackMotor");
         intake=hardwareMap.get(DcMotor.class, "intake");
         index=hardwareMap.get(CRServo.class, "indexer");
         shooter=hardwareMap.get(DcMotor.class, "launcher");
@@ -105,35 +109,38 @@ public class autonomous1 extends LinearOpMode {
     }
 
     private void moveForward(long time) {
-        left.setPower(-1.0);
-        right.setPower(1.0);
+        moveMotors(-1.0, -1.0, 1.0, 1.0);
+
         try {
             Thread.sleep(time);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
-        left.setPower(0.0);
-        right.setPower(0.0);
+        moveMotors(0.0, 0.0, 0.0, 0.0);
     }
     private void TurnRight(double degrees) {
         double StartingOrientation = getHeading();
-        left.setPower(1.0);
-        right.setPower(1.0);
+        moveMotors(1.0, 1.0, 1.0, 1.0);
         while (StartingOrientation + degrees <= getHeading()){
             //do nothing
         }
-        left.setPower(0.0);
-        right.setPower(0.0);
+
+          moveMotors(0.0, 0.0, 0.0, 0.0);
     }
     private void TurnLeft(double degrees) {
         double StartingOrientation = getHeading();
-        left.setPower(-1.0);
-        right.setPower(-1.0);
+        moveMotors(-1.0, -1.0, -1.0, -1.0);
         while (StartingOrientation - degrees >= getHeading()){
             //do nothing
         }
-        left.setPower(0.0);
-        right.setPower(0.0);
+        moveMotors(0.0, 0.0, 0.0, 0.0);
+    }
+
+    private void moveMotors(double LBM, double LFM, double RBM, double RFM) {
+        LeftBackMotor.setPower(LBM);
+        LeftFrontMotor.setPower(LFM);
+        RightBackMotor.setPower(RBM);
+        RightFrontMotor.setPower(RFM);
     }
     public double getHeading() {
         YawPitchRollAngles orientation = imu.getRobotYawPitchRollAngles();
@@ -143,22 +150,28 @@ public class autonomous1 extends LinearOpMode {
         if (this.gamepad1.dpadLeftWasReleased()) {move = !move;}
         if (move) {
             if (-this.gamepad1.left_stick_y < -0.75) {
-                left.setPower(-1.0);
+                moveMotors(-1.0, 1.0, 0.0, 0.0);
             } else if (Math.abs(this.gamepad1.left_stick_y) < 0.1) {
-                left.setPower(0.0);
+                moveMotors(0.0, 0.0, 0.0, 0.0);
             } else if (-this.gamepad1.left_stick_y > 0.75) {
-                left.setPower(1.0);
+                moveMotors(1.0, -1.0, 0.0, 0.0);
+            } else if (Math.abs(this.gamepad1.left_stick_y) < 0.1) {
+                moveMotors(0.0, 0.0, 0.0, 0.0);
             } else {
-                left.setPower(-this.gamepad1.left_stick_y);
+                LeftFrontMotor.setPower(this.gamepad1.left_stick_y);
+                LeftBackMotor.setPower(-this.gamepad1.left_stick_y);
             }
             if (this.gamepad1.right_stick_y < -0.75) {
-                right.setPower(-1.0);
+                moveMotors(0.0, 0.0, -1.0, 1.0);
             } else if (Math.abs(this.gamepad1.right_stick_y) < 0.1) {
-                right.setPower(0.0);
+                moveMotors(0.0, 0.0, 0.0, 0.0);
             } else if (this.gamepad1.right_stick_y > 0.75) {
-                right.setPower(1.0);
+                moveMotors(0.0, 0.0, 1.0, -1.0);
+            }    else if (Math.abs(this.gamepad1.right_stick_y) < 0.1) {
+                moveMotors(0.0, 0.0, 0.0, 0.0);
             } else {
-                right.setPower(this.gamepad1.right_stick_y);
+                RightFrontMotor.setPower(-this.gamepad1.right_stick_y);
+                RightBackMotor.setPower(this.gamepad1.right_stick_y);
             }
         }
     }
@@ -229,47 +242,5 @@ public class autonomous1 extends LinearOpMode {
                     BuiltinCameraDirection.BACK, aprilTag);
         }
 
-    }
-
-    private void positionForShooting() {
-        telemetry.addData("Detecting tags ", 0);
-        List<AprilTagDetection> currentDetections = aprilTag.getDetections();
-
-        for (AprilTagDetection detection : currentDetections) {
-            if (detection instanceof AprilTagSingleDetection) {
-                AprilTagSingleDetection singleDet = (AprilTagSingleDetection) detection;
-
-                telemetry.addData("Detected: ", singleDet.id);
-                telemetry.addData("Distance: ", singleDet.ftcPose.range);
-                telemetry.addData("Bearing: ", singleDet.ftcPose.bearing);
-            }
-            else {
-                AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection;
-
-                telemetry.addData("Detected: ", clusterDet.metadata.name);
-                telemetry.addData("Percent: ", clusterDet.percentClusterFound);
-                telemetry.addData("Distance: ", clusterDet.ftcPose.range);
-                telemetry.addData("Bearing: ", clusterDet.ftcPose.bearing);
-                telemetry.addData("Pitch: ", clusterDet.ftcPose.pitch);
-                telemetry.addData("Elevation: ", clusterDet.ftcPose.elevation);
-
-                if (Math.abs(clusterDet.ftcPose.pitch) > 0.1) {
-                    double velocity = Math.abs(clusterDet.ftcPose.pitch) / 100 > 1 ? (clusterDet.ftcPose.pitch > 0 ? 1 : -1) : clusterDet.ftcPose.pitch / 100;
-                    left.setPower(velocity);
-                    right.setPower(-velocity);
-                } else {
-                    left.setPower(0);
-                    right.setPower(0);
-                }
-                if (Math.abs(clusterDet.ftcPose.range - 55) > 0.5) {
-                    double velocity = Math.abs(clusterDet.ftcPose.range - 55) / 20 > 1 ? (clusterDet.ftcPose.range - 55 > 0 ? 1 : -1) : (clusterDet.ftcPose.range - 55) / 20;
-                    left.setPower(velocity);
-                    right.setPower(velocity);
-                } else {
-                    left.setPower(0);
-                    right.setPower(0);
-                }
-            }
-        }
     }
 }
