@@ -95,6 +95,7 @@ public class java extends LinearOpMode {
     private void moverobottank() {
         if (this.gamepad1.dpadLeftWasReleased()) {move = !move;}
         if (move) {
+            // left motor movement
             if (-this.gamepad1.left_stick_y < -0.75) {
                 moveMotors(-1.0, 1.0, 0.0, 0.0);
             } else if (Math.abs(this.gamepad1.left_stick_y) < 0.1) {
@@ -107,6 +108,7 @@ public class java extends LinearOpMode {
                 LeftFrontMotor.setPower(this.gamepad1.left_stick_y);
                 LeftBackMotor.setPower(-this.gamepad1.left_stick_y);
             }
+            // right motor movement
             if (this.gamepad1.right_stick_y < -0.75) {
                 moveMotors(0.0, 0.0, -1.0, 1.0);
             } else if (Math.abs(this.gamepad1.right_stick_y) < 0.1) {
@@ -118,6 +120,20 @@ public class java extends LinearOpMode {
             } else {
                 RightFrontMotor.setPower(-this.gamepad1.right_stick_y);
                 RightBackMotor.setPower(this.gamepad1.right_stick_y);
+            }
+            // left movement
+            if (this.gamepad1.right_stick_x < -0.75  ) {
+                moveMotors(0.0, 0.0, 1.0, 1.0);
+            }
+            if (this.gamepad1.left_stick_x < -0.75) {
+                moveMotors(1.0, 1.0, 0.0,0.0);
+            }
+                // right movement
+            if( this.gamepad1.left_stick_x > 0.75) {
+                moveMotors(-1.0, -1.0, 0.0, 0.0);
+            }
+            if(this.gamepad1.right_stick_x >  0.75){
+                moveMotors(0.0,0.0,-1.0,-1.0);
             }
         }
     }
