@@ -31,6 +31,8 @@ public class java extends LinearOpMode {
     private DcMotor intake;
     private CRServo index;
     private DcMotor shooter;
+    private CRServo leftFlower;
+    private CRServo rightFlower;
 
     private double shooterPower = 0;
 
@@ -67,6 +69,8 @@ public class java extends LinearOpMode {
         intake=hardwareMap.get(DcMotor.class, "intake");
         index=hardwareMap.get(CRServo.class, "indexer");
         shooter=hardwareMap.get(DcMotor.class, "launcher");
+        leftFlower=hardwareMap.get(CRServo.class, "flowerLeft");
+        rightFlower=hardwareMap.get(CRServo.class, "flowerRight");
 
         initAprilTag();
 
@@ -140,15 +144,23 @@ public class java extends LinearOpMode {
     private void runintake() {
         if(this.gamepad1.right_trigger > 0.75) {
             intake.setPower(1.0);
+            leftFlower.setPower(1.0);
+            rightFlower.setPower(-0.5);
         }
         else if(this.gamepad1.right_trigger > 0.1) {
             intake.setPower(this.gamepad1.right_trigger);
+            leftFlower.setPower(this.gamepad1.right_trigger);
+            rightFlower.setPower(this.gamepad1.right_trigger / -2);
         }
         else if(this.gamepad1.right_bumper) {
             intake.setPower(-1.0);
+            leftFlower.setPower(-1.0);
+            rightFlower.setPower(0.0);
         }
         else {
             intake.setPower(0.0);
+            leftFlower.setPower(0.0);
+            rightFlower.setPower(0.0);
         }
     }
 
